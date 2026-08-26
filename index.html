@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartSpend AI – Your Intelligent Financial Assistant</title>
+  <meta name="description"
+    content="SmartSpend AI helps you track expenses, analyze spending habits, and get AI-based financial advice to save money and improve financial discipline." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <!-- AUTH SCREEN (Login/Register) -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-box">
+      <div class="auth-header">
+        <div class="logo-icon large">💸</div>
+        <h1 class="logo-text large">SmartSpend<span class="logo-ai">AI</span></h1>
+        <p class="auth-subtitle">Intelligent Expense & Budget Tracking</p>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form active">
+        <h2 class="auth-title">Welcome Back</h2>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="login-user" class="form-input" placeholder="Enter username" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-pass" class="form-input" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn-primary auth-btn">Login</button>
+        <p class="auth-toggle">Don't have an account? <a href="#" onclick="toggleAuthForm('register')">Register Now</a>
+        </p>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="auth-form">
+        <h2 class="auth-title">Create Account</h2>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="reg-user" class="form-input" placeholder="Choose username" required />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="reg-email" class="form-input" placeholder="your@email.com" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="reg-pass" class="form-input" placeholder="Min 6 characters" required />
+        </div>
+        <button type="submit" class="btn-primary auth-btn">Register</button>
+        <p class="auth-toggle">Already have an account? <a href="#" onclick="toggleAuthForm('login')">Login Now</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP SCREEN -->
+  <div id="app-screen" class="app-screen hidden">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">💸</div>
+        <span class="logo-text">SmartSpend<span class="logo-ai">AI</span></span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" id="nav-dashboard" onclick="showPage('dashboard')">
+          <span class="nav-icon">📊</span><span class="nav-label">Dashboard</span>
+        </a>
+        <a href="#" class="nav-item" id="nav-transactions" onclick="showPage('transactions')">
+          <span class="nav-icon">🧾</span><span class="nav-label">Transactions</span>
+        </a>
+        <a href="#" class="nav-item" id="nav-budget" onclick="showPage('budget')">
+          <span class="nav-icon">📅</span><span class="nav-label">Budget</span>
+        </a>
+        <a href="#" class="nav-item" id="nav-recommendations" onclick="showPage('recommendations')">
+          <span class="nav-icon">💡</span><span class="nav-label">Recommendations</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="health-score-widget">
+          <p class="widget-label">Financial Health</p>
+          <div class="score-badge" id="sidebar-score">--</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Header -->
+      <header class="top-header">
+        <button class="menu-btn" onclick="toggleSidebar()" id="menu-toggle">☰</button>
+        <div class="header-title" id="page-title">Dashboard</div>
+        <div class="header-actions">
+          <div class="avatar" onclick="logout()" title="Logout">ME</div>
+        </div>
+      </header>
+
+      <!-- ======= PAGE: DASHBOARD ======= -->
+      <section class="page active" id="page-dashboard">
+        <div class="summary-cards">
+          <div class="card card-income">
+            <div class="card-icon">📈</div>
+            <div class="card-info">
+              <p class="card-label">Total Income</p>
+              <h2 class="card-value" id="total-income">₹0.00</h2>
+            </div>
+            <button class="add-card-btn" onclick="openModal('income')" title="Add Income">+</button>
+          </div>
+          <div class="card card-expense">
+            <div class="card-icon">📉</div>
+            <div class="card-info">
+              <p class="card-label">Total Expense</p>
+              <h2 class="card-value" id="total-expense">₹0.00</h2>
+            </div>
+            <button class="add-card-btn" onclick="openModal('expense')" title="Add Expense">+</button>
+          </div>
+          <div class="card card-remaining">
+            <div class="card-icon">💰</div>
+            <div class="card-info">
+              <p class="card-label">Total Remaining</p>
+              <h2 class="card-value" id="total-remaining">₹0.00</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="grid-card">
+            <h3 class="grid-card-title">Spending Breakdown</h3>
+            <div class="chart-wrap"><canvas id="pieChart"></canvas></div>
+          </div>
+          <div class="grid-card">
+            <h3 class="grid-card-title">Recent Transactions</h3>
+            <ul class="transactions-list" id="recent-txn-list">
+              <li class="txn-empty">No transactions yet. Add one!</li>
+            </ul>
+          </div>
+
+          <div class="grid-card span-full">
+            <h3 class="grid-card-title">📅 Monthly Performance Analysis</h3>
+            <div class="monthly-breakdown-table-wrap">
+              <table class="exp-table">
+                <thead>
+                  <tr>
+                    <th>Month</th>
+                    <th>Income</th>
+                    <th>Expense</th>
+                    <th>Remaining</th>
+                  </tr>
+                </thead>
+                <tbody id="monthly-stats-body">
+                  <tr>
+                    <td colspan="4" class="txn-empty">No monthly data available.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======= PAGE: TRANSACTIONS ======= -->
+      <section class="page" id="page-transactions">
+        <div class="page-header-row">
+          <h2 class="section-title">All Transactions</h2>
+          <button class="btn-primary" onclick="openModal()">+ Add Transaction</button>
+        </div>
+        <div class="grid-card">
+          <table class="exp-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Category</th>
+                <th>Amount</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="exp-table-body">
+              <tr>
+                <td colspan="4" class="txn-empty">No transactions logged yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ======= PAGE: BUDGET ======= -->
+      <section class="page" id="page-budget">
+        <div class="page-header-row">
+          <div>
+            <h2 class="section-title">Budget</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: -15px;">Monthly Budgets</p>
+          </div>
+          <button class="btn-primary" onclick="openBudgetModal()">+ Create Budget</button>
+        </div>
+        <div class="grid-card">
+          <div class="budget-list" id="budget-list">
+            <div class="budget-placeholder">Manage your recurring budgets and monthly limits here.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======= PAGE: RECOMMENDATIONS ======= -->
+      <section class="page" id="page-recommendations">
+        <h2 class="section-title">Personalized Financial Recommendations</h2>
+        <div class="grid-card span-full"
+          style="background: rgba(16, 233, 140, 0.05); border: 1px solid rgba(16, 233, 140, 0.2); padding: 25px;">
+          <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 0.95rem;">
+            Based on your current spending habits and set budgets, here are some actionable insights:
+          </p>
+          <div id="actionable-insights-card">
+            <div class="alert-item success"
+              style="background: rgba(16, 233, 140, 0.1); border-color: var(--accent-green); padding: 30px;">
+              <h3 id="recommendations-header" style="color: var(--text-primary); margin-bottom: 15px;">Calculating your
+                remaining balance...</h3>
+              <ul id="recommendations-list"
+                style="list-style: disc; padding-left: 20px; color: var(--text-primary); line-height: 1.8; font-size: 1rem;">
+                <!-- Dynamically populated -->
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Action Button -->
+
+
+    <!-- ======= MODAL: ADD EXPENSE ======= -->
+    <div class="modal-overlay" id="modal-overlay" onclick="closeModal()"></div>
+    <div class="modal" id="add-expense-modal">
+      <div class="modal-header">
+        <h3 id="modal-title">Add New Transaction</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="exp-id" value="" />
+        <div class="form-group">
+          <label id="category-label" for="exp-category">🏷️ Category / Description</label>
+          <select id="exp-category" class="form-input">
+            <option value="">Select Category</option>
+          </select>
+          <input type="text" id="inc-source" class="form-input" placeholder="e.g. Salary, Freelance"
+            style="display: none;" />
+        </div>
+        <div class="form-group">
+          <label for="exp-amount">💰 Amount (₹)</label>
+          <input id="exp-amount" type="number" class="form-input" placeholder="e.g. 350" />
+        </div>
+        <div class="form-group">
+          <label for="exp-date">📅 Date</label>
+          <input id="exp-date" type="date" class="form-input" />
+        </div>
+        <div class="form-group">
+          <label for="exp-type">Type</label>
+          <select id="exp-type" class="form-input">
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn-primary" id="exp-submit-btn" onclick="submitExpense()">Add Transaction</button>
+      </div>
+    </div>
+
+
+
+    <!-- ======= MODAL: ADD BUDGET ======= -->
+    <div class="modal-overlay" id="budget-modal-overlay" onclick="closeBudgetModal()"></div>
+    <div class="modal" id="add-budget-modal">
+      <div class="modal-header">
+        <h3>Set Category Budget</h3>
+        <button class="modal-close" onclick="closeBudgetModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="budget-cat">🏷️ Category Name</label>
+          <input id="budget-cat" type="text" class="form-input" placeholder="e.g. Food, Travel, Rent" />
+        </div>
+        <div class="form-group">
+          <label for="budget-amount">💰 Monthly Limit (₹)</label>
+          <input id="budget-amount" type="number" class="form-input" placeholder="e.g. 5000" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeBudgetModal()">Cancel</button>
+        <button class="btn-primary" onclick="submitBudget()">Set Budget</button>
+      </div>
+    </div>
+
+  </div> <!-- end of app-screen -->
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Floating Action Button -->
+  <script src="app.js"></script>
+</body>
+
+</html>
