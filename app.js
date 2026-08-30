@@ -3,7 +3,7 @@
    Frontend Logic & API Communication Layer
    ============================================= */
 
-const API = "http://127.0.0.1:3000";
+const API = "http://127.0.0.1:8080";
 let budgets = {};
 let pieChart = null;
 let barChart = null;
