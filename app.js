@@ -3,7 +3,7 @@
    Frontend Logic & API Communication Layer
    ============================================= */
 
-const API = "http://127.0.0.1:8080";
+const API = "https://expense-tracker-backend-production-c3f1.up.railway.app";
 let budgets = {};
 let pieChart = null;
 let barChart = null;
